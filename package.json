@@ -7,7 +7,7 @@
     "start": "node --env-file-if-exists=.env.production --env-file-if-exists=.env server/dist/index.js",
     "preview": "vite preview",
     "server:dev": "node --env-file-if-exists=.env --experimental-strip-types --watch server/index.ts",
-    "server:build": "node scripts/clean-build.js && tsc -p server/tsconfig.json; exit 0",
+    "server:build": "node scripts/clean-build.cjs && tsc -p server/tsconfig.json; exit 0",
     "server:start": "node --env-file-if-exists=.env server/dist/index.js",
     "db:migrate": "node --env-file-if-exists=.env --experimental-strip-types server/db-tools.ts migrate",
     "db:seed": "node --env-file-if-exists=.env --experimental-strip-types server/db-tools.ts seed",

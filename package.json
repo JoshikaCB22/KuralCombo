@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "vite",
-    "build": "rm -rf server/dist && npm ci && npm run server:build",
+    "build": "npm ci && npm run server:build && npm run db:migrate",
     "start": "node --env-file-if-exists=.env.production --env-file-if-exists=.env server/dist/index.js",
     "preview": "vite preview",
     "server:dev": "node --env-file-if-exists=.env --experimental-strip-types --watch server/index.ts",

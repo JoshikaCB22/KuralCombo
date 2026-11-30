@@ -1,90 +1,14 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SmaranSaathi - Voice AI for Dementia Care</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; }
-        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
-        .header { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px; }
-        .header h1 { color: #333; margin-bottom: 10px; }
-        .header p { color: #666; }
-        .status { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        .status h2 { color: #333; margin-bottom: 15px; }
-        .status-item { padding: 10px; margin: 10px 0; background: #f9f9f9; border-left: 4px solid #4CAF50; border-radius: 4px; }
-        .status-item.ok { border-left-color: #4CAF50; }
-        .status-item.pending { border-left-color: #FF9800; }
-        .btn { display: inline-block; padding: 12px 24px; background: #4CAF50; color: white; text-decoration: none; border-radius: 4px; margin-top: 20px; border: none; cursor: pointer; font-size: 16px; }
-        .btn:hover { background: #45a049; }
-        code { background: #f0f0f0; padding: 2px 6px; border-radius: 3px; font-family: monospace; }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h1>🎤 SmaranSaathi</h1>
-            <p>Multilingual Voice AI Companion for Dementia Care</p>
-        </div>
-        
-        <div class="status">
-            <h2>✅ Deployment Status</h2>
-            <div class="status-item ok">
-                <strong>Backend Server:</strong> Running on Render ✓
-            </div>
-            <div class="status-item ok">
-                <strong>Database:</strong> Connected to Neon PostgreSQL ✓
-            </div>
-            <div class="status-item ok">
-                <strong>API Health:</strong> <code>/api/health</code> responding ✓
-            </div>
-            <div class="status-item pending">
-                <strong>Frontend UI:</strong> Building... (available soon)
-            </div>
-            
-            <h2 style="margin-top: 30px;">📋 Features Available</h2>
-            <ul style="margin-left: 20px; margin-top: 15px; line-height: 1.8;">
-                <li><strong>6 Languages:</strong> Tamil, Telugu, Kannada, Malayalam, Bengali, Hindi</li>
-                <li><strong>Voice AI:</strong> Sarvam API integration for speech recognition & synthesis</li>
-                <li><strong>REST API:</strong> Full backend API for care activities, reminders, stories</li>
-                <li><strong>Database:</strong> PostgreSQL with 12 migration schemas</li>
-                <li><strong>Real-time:</strong> WebSocket support for live updates (SSE)</li>
-                <li><strong>Authentication:</strong> Passkey-based security with role management</li>
-            </ul>
-            
-            <h2 style="margin-top: 30px;">🔗 Quick Links</h2>
-            <ul style="margin-left: 20px; margin-top: 15px; line-height: 1.8;">
-                <li><a href="/api/health" style="color: #4CAF50;">Health Check: /api/health</a></li>
-                <li><strong>GitHub:</strong> https://github.com/JoshikaCB22/KuralCombo</li>
-                <li><strong>Database:</strong> Neon PostgreSQL</li>
-            </ul>
-            
-            <h2 style="margin-top: 30px;">📝 Next Steps</h2>
-            <p style="margin-top: 15px; line-height: 1.6;">
-                The backend is fully operational. To complete the full deployment:
-            </p>
-            <ol style="margin-left: 20px; margin-top: 15px; line-height: 1.8;">
-                <li>Frontend React app is being built</li>
-                <li>Database will auto-initialize on first request</li>
-                <li>Demo credentials will be seeded</li>
-                <li>Voice features will be fully accessible</li>
-            </ol>
-            
-            <button class="btn" onclick="checkHealth()">Check API Status</button>
-        </div>
-    </div>
-    
-    <script>
-        async function checkHealth() {
-            try {
-                const response = await fetch('/api/health');
-                const data = await response.json();
-                alert('API Status:\n' + JSON.stringify(data, null, 2));
-            } catch (e) {
-                alert('Error checking API: ' + e.message);
-            }
-        }
-    </script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="SmaranSaathi is a voice-first companion designed for older adults." />
+    <meta name="theme-color" content="#F6F4EF" />
+    <title>SmaranSaathi</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>

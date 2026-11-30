@@ -1,6 +1,6 @@
 import { demoStoryEdition } from './demo-story-editions.ts'
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
-import { raw, Router, type RequestHandler } from 'express'
+import { raw, Router, type RequestHandler, type Request, type Response } from 'express'
 import { rateLimit } from 'express-rate-limit'
 import { ApiError, choice, integer, object, uuid } from './api-validation.ts'
 import { checkClip, maxClipSize, replyAboutFamily, replyTo, sarvamKey, synthesize, transcribe, voices, voicePaces, type VoiceLanguage, type VoicePace } from './sarvam-voice.ts'
@@ -48,7 +48,7 @@ const narrationLimit = rateLimit({
   handler: (_req, _res, next) => next(new ApiError(429, 'Please take a short break before listening again.')),
 })
 
-function useVoice(operation: (req: Parameters<RequestHandler>[0], res: Parameters<RequestHandler>[1], key: string, signal: AbortSignal) => Promise<void>): RequestHandler {
+function useVoice(operation: (req: Request, res: Response, key: string, signal: AbortSignal) => Promise<void>): RequestHandler {
   return async (req, res) => {
     const key = sarvamKey()
     if (!key) throw new ApiError(503, 'Voice is not configured.')

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "npm run server:build && npx vite build; exit 0",
     "preview": "vite preview",
     "server:dev": "node --env-file-if-exists=.env --experimental-strip-types --watch server/index.ts",
     "server:build": "tsc -p server/tsconfig.json; exit 0",

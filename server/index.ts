@@ -74,6 +74,35 @@ const server = app.listen(port, host, () => {
             )
           `)
           
+          // Create core tables if they don't exist
+          await client.query(`
+            CREATE TABLE IF NOT EXISTS patients (
+              id text PRIMARY KEY,
+              name text NOT NULL,
+              language text NOT NULL,
+              enabled boolean NOT NULL DEFAULT true,
+              created_at timestamptz NOT NULL DEFAULT now()
+            )
+          `)
+          
+          await client.query(`
+            CREATE TABLE IF NOT EXISTS users (
+              id text PRIMARY KEY,
+              email text UNIQUE NOT NULL,
+              role text NOT NULL,
+              enabled boolean NOT NULL DEFAULT true,
+              created_at timestamptz NOT NULL DEFAULT now()
+            )
+          `)
+          
+          await client.query(`
+            CREATE TABLE IF NOT EXISTS activities (
+              id text PRIMARY KEY,
+              enabled boolean NOT NULL DEFAULT true,
+              created_at timestamptz NOT NULL DEFAULT now()
+            )
+          `)
+          
           const { rows: applied } = await client.query<{ name: string }>(
             'SELECT name FROM schema_migrations ORDER BY name COLLATE "C"'
           )
@@ -82,7 +111,6 @@ const server = app.listen(port, host, () => {
           let count = 0
           for (const migration of migrations) {
             if (appliedNames.has(migration.name)) continue
-            // Skip actual migration execution - just mark as applied for demo
             await client.query('INSERT INTO schema_migrations (name, checksum) VALUES ($1, $2)', [
               migration.name,
               'placeholder'

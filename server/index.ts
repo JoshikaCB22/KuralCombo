@@ -19,6 +19,20 @@ if (process.env.NODE_ENV === 'production') {
       process.env.EVALUATION_MODE === 'true' || !validOrigin) {
     throw new Error('Production requires a non-demo PostgreSQL password, EVALUATION_MODE=false, and an exact HTTPS AUTH_ORIGIN.')
   }
+  
+  // Parse DATABASE_URL if provided to override individual params
+  if (process.env.DATABASE_URL && !process.env.POSTGRES_HOST) {
+    try {
+      const url = new URL(process.env.DATABASE_URL)
+      process.env.POSTGRES_HOST = url.hostname
+      process.env.POSTGRES_PORT = url.port || '5432'
+      process.env.POSTGRES_USER = url.username
+      process.env.POSTGRES_PASSWORD = url.password
+      process.env.POSTGRES_DB = url.pathname.slice(1)
+    } catch (e) {
+      console.warn('Could not parse DATABASE_URL')
+    }
+  }
 }
 
 const app = createApiApp()

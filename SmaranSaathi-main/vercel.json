@@ -1,5 +1,4 @@
 {
-  "buildCommand": "npm run server:build && npx tsc && vite build",
   "outputDirectory": "dist",
   "rewrites": [
     {

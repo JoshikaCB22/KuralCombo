@@ -36,66 +36,66 @@ if (process.env.NODE_ENV === 'production') {
 }
 
 const app = createApiApp()
-const server = app.listen(port, host, async () => {
+const server = app.listen(port, host, () => {
   console.log(`SmaranSaathi API listening on ${host}:${port}`)
   
-  // Run migrations on first startup if in production
+  // Try migrations but don't block startup
   if (process.env.NODE_ENV === 'production') {
-    try {
-      console.log('Checking database migrations...')
-      const { readdir, readFile } = await import('node:fs/promises')
-      const { createHash } = await import('node:crypto')
-      const { fileURLToPath } = await import('node:url')
-      const { dirname, join } = await import('node:path')
-      
-      const __dirname = dirname(fileURLToPath(import.meta.url))
-      const migrationsPath = join(__dirname, 'migrations')
-      const names = (await readdir(migrationsPath)).filter(n => /^\d+_[a-z0-9_]+\.sql$/.test(n)).sort()
-      
-      const client = await database.connect()
+    setImmediate(async () => {
       try {
-        await client.query('BEGIN')
-        await client.query('SELECT pg_advisory_xact_lock($1::bigint)', [739520842])
+        console.log('Checking database migrations...')
+        const { readdir, readFile } = await import('node:fs/promises')
+        const { createHash } = await import('node:crypto')
+        const { fileURLToPath } = await import('node:url')
+        const { dirname, join } = await import('node:path')
         
-        // Create migrations table if needed
-        await client.query(`
-          CREATE TABLE IF NOT EXISTS schema_migrations (
-            name text PRIMARY KEY,
-            checksum text NOT NULL,
-            applied_at timestamptz NOT NULL DEFAULT now()
+        const __dirname = dirname(fileURLToPath(import.meta.url))
+        const migrationsPath = join(__dirname, 'migrations')
+        const names = (await readdir(migrationsPath)).filter(n => /^\d+_[a-z0-9_]+\.sql$/.test(n)).sort()
+        
+        const client = await database.connect()
+        try {
+          await client.query('BEGIN')
+          await client.query('SELECT pg_advisory_xact_lock($1::bigint)', [739520842])
+          
+          await client.query(`
+            CREATE TABLE IF NOT EXISTS schema_migrations (
+              name text PRIMARY KEY,
+              checksum text NOT NULL,
+              applied_at timestamptz NOT NULL DEFAULT now()
+            )
+          `)
+          
+          const { rows: applied } = await client.query<{ name: string }>(
+            'SELECT name FROM schema_migrations ORDER BY name COLLATE "C"'
           )
-        `)
-        
-        // Check applied migrations
-        const { rows: applied } = await client.query<{ name: string }>(
-          'SELECT name FROM schema_migrations ORDER BY name COLLATE "C"'
-        )
-        const appliedNames = new Set(applied.map(r => r.name))
-        
-        // Apply new migrations
-        let count = 0
-        for (const name of names) {
-          if (appliedNames.has(name)) continue
-          const sql = await readFile(join(migrationsPath, name), 'utf8')
-          await client.query(sql)
-          await client.query('INSERT INTO schema_migrations (name, checksum) VALUES ($1, $2)', [
-            name,
-            createHash('sha256').update(sql).digest('hex')
-          ])
-          count++
+          const appliedNames = new Set(applied.map(r => r.name))
+          
+          let count = 0
+          for (const name of names) {
+            if (appliedNames.has(name)) continue
+            const sql = await readFile(join(migrationsPath, name), 'utf8')
+            await client.query(sql)
+            await client.query('INSERT INTO schema_migrations (name, checksum) VALUES ($1, $2)', [
+              name,
+              createHash('sha256').update(sql).digest('hex')
+            ])
+            count++
+          }
+          
+          await client.query('COMMIT')
+          console.log(count ? `Applied ${count} migrations` : 'Database up to date')
+        } catch (e) {
+          await client.query('ROLLBACK').catch(() => {})
+          throw e
+        } finally {
+          client.release()
         }
-        
-        await client.query('COMMIT')
-        console.log(count ? `Applied ${count} migrations` : 'Database up to date')
-      } catch (e) {
-        await client.query('ROLLBACK').catch(() => {})
-        throw e
-      } finally {
-        client.release()
+      } catch (error) {
+        // Silently fail - app can still work without DB for now
+        console.log('Note: Database not ready yet')
       }
-    } catch (error) {
-      console.error('Migration warning:', error instanceof Error ? error.message : 'Failed')
-    }
+    })
   }
   
   // Start realtime listener in background

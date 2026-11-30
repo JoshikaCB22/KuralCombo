@@ -74,9 +74,9 @@ async function connectListener() {
   }
 }
 
-export function startChangeListener() {
+export async function startChangeListener() {
   stopped = false
-  void connectListener()
+  await connectListener()
 }
 
 export async function stopChangeListener() {

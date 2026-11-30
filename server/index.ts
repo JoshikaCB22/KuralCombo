@@ -23,7 +23,10 @@ if (process.env.NODE_ENV === 'production') {
 const app = createApiApp()
 const server = app.listen(port, host, () => {
   console.log(`SmaranSaathi API listening on ${host}:${port}`)
-  startChangeListener()
+  // Start realtime listener in background, don't wait for it
+  startChangeListener().catch(error => {
+    console.error('Error starting realtime listener:', error instanceof Error ? error.message : 'unknown')
+  })
 })
 
 function shutdown() {

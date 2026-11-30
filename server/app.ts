@@ -29,7 +29,7 @@ export function createApiApp() {
   app.use(express.static(distPath))
   
   // SPA fallback: serve index.html for all non-API routes
-  app.get('*', (_request, response) => {
+  app.use((_request, response) => {
     response.sendFile(join(distPath, 'index.html'), { maxAge: 3600000 })
   })
 

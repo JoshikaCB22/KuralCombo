@@ -1,6 +1,10 @@
 import express from 'express'
+import { fileURLToPath } from 'node:url'
+import { dirname, join } from 'node:path'
 import { api, apiErrors } from './api.ts'
 import { checkDatabase } from './database.ts'
+
+const __dirname = dirname(fileURLToPath(import.meta.url))
 
 export function createApiApp() {
   const app = express()
@@ -19,6 +23,16 @@ export function createApiApp() {
 
   // Resource routers parse their own WAV and vendor JSON payloads.
   app.use('/api', express.json({ limit: '64kb' }), api)
+
+  // Serve frontend static files
+  const distPath = join(__dirname, '..', 'dist')
+  app.use(express.static(distPath))
+  
+  // SPA fallback: serve index.html for all non-API routes
+  app.get('*', (_request, response) => {
+    response.sendFile(join(distPath, 'index.html'), { maxAge: 3600000 })
+  })
+
   app.use(apiErrors)
   return app
 }

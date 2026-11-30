@@ -26,7 +26,7 @@ function retry() {
   retryTimer = setTimeout(() => {
     retryTimer = undefined
     void connectListener()
-  }, 2000)
+  }, 10000) // Increased from 2000 to 10000ms to reduce spam
 }
 
 async function connectListener() {

@@ -2,8 +2,8 @@ import { createApiApp } from './app.ts'
 import { database } from './database.ts'
 import { startChangeListener, stopChangeListener } from './realtime.ts'
 
-const host = process.env.SERVER_HOST ?? '127.0.0.1'
-const port = Number(process.env.SERVER_PORT ?? '3001')
+const host = process.env.SERVER_HOST ?? '0.0.0.0'
+const port = Number(process.env.SERVER_PORT ?? process.env.PORT ?? '3001')
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
   throw new Error('SERVER_PORT must be an integer from 1 to 65535.')
 }

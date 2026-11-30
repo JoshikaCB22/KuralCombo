@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "npm run server:build && tsc && vite build",
     "preview": "vite preview",
     "server:dev": "node --env-file-if-exists=.env --experimental-strip-types --watch server/index.ts",
     "server:build": "tsc -p server/tsconfig.json --listFiles",
@@ -29,6 +29,7 @@
     "@google/genai": "^3.6.1",
     "@simplewebauthn/browser": "^14.0.0",
     "@simplewebauthn/server": "^14.1.0",
+    "@vercel/node": "^3.2.0",
     "bcryptjs": "^3.0.3",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.5",

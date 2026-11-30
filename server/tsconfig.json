@@ -9,7 +9,9 @@
     "strict": false,
     "skipLibCheck": true,
     "noEmitOnError": false,
-    "noImplicitAny": false
+    "noImplicitAny": false,
+    "incremental": false,
+    "removeComments": false
   },
   "include": ["*.ts"]
 }

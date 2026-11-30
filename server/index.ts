@@ -22,9 +22,26 @@ if (process.env.NODE_ENV === 'production') {
 }
 
 const app = createApiApp()
-const server = app.listen(port, host, () => {
+const server = app.listen(port, host, async () => {
   console.log(`SmaranSaathi API listening on ${host}:${port}`)
-  // Start realtime listener in background, don't wait for it
+  
+  // Run migrations on first startup if needed
+  if (process.env.NODE_ENV === 'production') {
+    try {
+      const { execSync } = await import('node:child_process')
+      console.log('Running database migrations...')
+      execSync('node --env-file-if-exists=.env.production --experimental-strip-types server/db-tools.ts migrate', {
+        stdio: 'inherit',
+        env: process.env
+      })
+      console.log('Migrations complete.')
+    } catch (error) {
+      console.error('Migration warning:', error instanceof Error ? error.message : 'Failed')
+      // Continue anyway - migrations might have already been applied
+    }
+  }
+  
+  // Start realtime listener in background
   startChangeListener().catch(error => {
     console.error('Error starting realtime listener:', error instanceof Error ? error.message : 'unknown')
   })

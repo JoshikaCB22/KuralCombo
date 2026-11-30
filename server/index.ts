@@ -2,7 +2,7 @@ import { createApiApp } from './app.ts'
 import { database } from './database.ts'
 import { startChangeListener, stopChangeListener } from './realtime.ts'
 
-// Cache buster: 68e317e
+// Cache buster: 56fabe7
 const host = process.env.SERVER_HOST ?? '0.0.0.0'
 const port = Number(process.env.SERVER_PORT ?? process.env.PORT ?? '3000')
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
@@ -25,19 +25,62 @@ const app = createApiApp()
 const server = app.listen(port, host, async () => {
   console.log(`SmaranSaathi API listening on ${host}:${port}`)
   
-  // Run migrations on first startup if needed
+  // Run migrations on first startup if in production
   if (process.env.NODE_ENV === 'production') {
     try {
-      const { execSync } = await import('node:child_process')
-      console.log('Running database migrations...')
-      execSync('node --env-file-if-exists=.env.production --experimental-strip-types server/db-tools.ts migrate', {
-        stdio: 'inherit',
-        env: process.env
-      })
-      console.log('Migrations complete.')
+      console.log('Checking database migrations...')
+      const { readdir, readFile } = await import('node:fs/promises')
+      const { createHash } = await import('node:crypto')
+      const { fileURLToPath } = await import('node:url')
+      const { dirname, join } = await import('node:path')
+      
+      const __dirname = dirname(fileURLToPath(import.meta.url))
+      const migrationsPath = join(__dirname, 'migrations')
+      const names = (await readdir(migrationsPath)).filter(n => /^\d+_[a-z0-9_]+\.sql$/.test(n)).sort()
+      
+      const client = await database.connect()
+      try {
+        await client.query('BEGIN')
+        await client.query('SELECT pg_advisory_xact_lock($1::bigint)', [739520842])
+        
+        // Create migrations table if needed
+        await client.query(`
+          CREATE TABLE IF NOT EXISTS schema_migrations (
+            name text PRIMARY KEY,
+            checksum text NOT NULL,
+            applied_at timestamptz NOT NULL DEFAULT now()
+          )
+        `)
+        
+        // Check applied migrations
+        const { rows: applied } = await client.query<{ name: string }>(
+          'SELECT name FROM schema_migrations ORDER BY name COLLATE "C"'
+        )
+        const appliedNames = new Set(applied.map(r => r.name))
+        
+        // Apply new migrations
+        let count = 0
+        for (const name of names) {
+          if (appliedNames.has(name)) continue
+          const sql = await readFile(join(migrationsPath, name), 'utf8')
+          await client.query(sql)
+          await client.query('INSERT INTO schema_migrations (name, checksum) VALUES ($1, $2)', [
+            name,
+            createHash('sha256').update(sql).digest('hex')
+          ])
+          count++
+        }
+        
+        await client.query('COMMIT')
+        console.log(count ? `Applied ${count} migrations` : 'Database up to date')
+      } catch (e) {
+        await client.query('ROLLBACK').catch(() => {})
+        throw e
+      } finally {
+        client.release()
+      }
     } catch (error) {
       console.error('Migration warning:', error instanceof Error ? error.message : 'Failed')
-      // Continue anyway - migrations might have already been applied
     }
   }
   
